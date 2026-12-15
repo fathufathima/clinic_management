@@ -1,0 +1,207 @@
+
+/* =========================================
+   MEDICARE RESPONSIVE DESIGN
+========================================= */
+
+/* LAPTOP */
+@media (max-width: 1200px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .menu-toggle {
+        display: grid;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.35);
+        z-index: 90;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+    }
+
+    .topbar {
+        padding: 0 20px;
+    }
+
+    .page-section {
+        padding: 22px;
+    }
+
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+
+    .topbar {
+        height: 65px;
+        padding: 0 12px;
+    }
+
+    .topbar-left,
+    .topbar-right {
+        gap: 8px;
+    }
+
+    .breadcrumb {
+        font-size: 10px;
+        gap: 5px;
+    }
+
+    .top-profile {
+        display: none;
+    }
+
+    .search-box {
+        padding: 8px;
+    }
+
+    .search-box input {
+        width: 90px;
+        font-size: 10px;
+    }
+
+    .page-section {
+        padding: 18px 12px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-header h1 {
+        font-size: 19px;
+    }
+
+    .page-header p {
+        font-size: 11px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-card h2 {
+        font-size: 22px;
+    }
+
+    .content-card {
+        padding: 15px;
+    }
+
+    .card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .card-header h2 {
+        font-size: 13px;
+    }
+
+    .table-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .table-actions input,
+    .table-actions select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .table-actions .search-box {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .modal {
+        padding: 18px;
+        max-height: 95vh;
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+    }
+
+    .modal-footer button {
+        flex: 1;
+    }
+
+    .details-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .toast-container {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+    }
+
+    .toast {
+        font-size: 11px;
+    }
+
+}
+
+/* SMALL MOBILE */
+@media (max-width: 380px) {
+
+    .breadcrumb span,
+    .breadcrumb svg {
+        display: none;
+    }
+
+    .notification-button {
+        display: none;
+    }
+
+    .page-header .primary-button {
+        width: 100%;
+    }
+
+    .logo {
+        padding: 20px 16px;
+    }
+
+}

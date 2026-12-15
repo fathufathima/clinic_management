@@ -1,0 +1,159 @@
+{
+  "info": {
+    "_postman_id": "6789c9b9-7ea4-48b4-9b91-2d3d9b945a12",
+    "name": "CareHub Hospital API",
+    "description": "Set unique account emails and a strong test password. Register and log in before calling protected endpoints. Doctor accounts are provisioned by a receptionist and their temporary password must be changed at first login.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "patientEmail", "value": "patient@example.com" },
+    { "key": "receptionistEmail", "value": "receptionist@example.com" },
+    { "key": "doctorEmail", "value": "doctor@example.com" },
+    { "key": "password", "value": "ChangeMe123!" },
+    { "key": "newDoctorPassword", "value": "NewDoctorPass456!" },
+    { "key": "doctorName", "value": "CareHub Doctor" },
+    { "key": "specialty", "value": "Cardiology" },
+    { "key": "slotStartAt", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "slotId", "value": "" },
+    { "key": "temporaryPassword", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Patient registration",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"CareHub Patient\",\n  \"email\": \"{{patientEmail}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"patient\"\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Patient login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{patientEmail}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"patient\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Browse doctors",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/doctors?specialty={{specialty}}" }
+    },
+    {
+      "name": "View doctor's availability",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/doctors/{{doctorId}}/availability" }
+    },
+    {
+      "name": "Book an appointment",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/appointments/{{slotId}}" }
+    },
+    {
+      "name": "Patient appointments",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/appointments" }
+    },
+    {
+      "name": "Receptionist registration",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"CareHub Receptionist\",\n  \"email\": \"{{receptionistEmail}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"receptionist\"\n}" },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Receptionist login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{receptionistEmail}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"receptionist\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Provision doctor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const body = pm.response.json();",
+              "  pm.collectionVariables.set('doctorId', body.doctor.id);",
+              "  pm.collectionVariables.set('temporaryPassword', body.temporaryPassword);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{doctorName}}\",\n  \"email\": \"{{doctorEmail}}\",\n  \"specialty\": \"{{specialty}}\"\n}" },
+        "url": "{{baseUrl}}/api/receptionist/doctors"
+      }
+    },
+    {
+      "name": "Doctor login with temporary password",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{doctorEmail}}\",\n  \"password\": \"{{temporaryPassword}}\",\n  \"role\": \"doctor\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Change temporary doctor password",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"password\": \"{{newDoctorPassword}}\"\n}" },
+        "url": "{{baseUrl}}/api/auth/change-password"
+      }
+    },
+    {
+      "name": "Add doctor availability",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const slotStartAt = new Date(Date.now() + 24 * 60 * 60 * 1000);",
+              "slotStartAt.setMinutes(0, 0, 0);",
+              "pm.collectionVariables.set('slotStartAt', slotStartAt.toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('slotId', pm.response.json().slot.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"startAt\": \"{{slotStartAt}}\"\n}" },
+        "url": "{{baseUrl}}/api/doctors/me/availability"
+      }
+    },
+    {
+      "name": "Doctor schedule",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/doctors/me/availability" }
+    }
+  ]
+}

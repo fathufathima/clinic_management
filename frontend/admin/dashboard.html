@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Admin Dashboard | MediCare</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/responsive.css"><link rel="stylesheet" href="../css/dashboard.css"><script src="https://unpkg.com/lucide@latest"></script></head><body>
+<aside class="sidebar" id="sidebar"><div class="logo"><div class="logo-icon"><i data-lucide="heart-pulse"></i></div><div><h2>MediCare</h2><p>Clinic Management</p></div></div><div class="sidebar-menu"><p class="menu-title">MENU</p><a class="nav-link" data-page="dashboard" href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a><a class="nav-link" data-page="patients" href="patients.html"><i data-lucide="users"></i><span>Patients</span></a><a class="nav-link" data-page="doctors" href="doctors.html"><i data-lucide="stethoscope"></i><span>Doctors</span></a><a class="nav-link" data-page="appointments" href="appointments.html"><i data-lucide="calendar-days"></i><span>Appointments</span></a><a class="nav-link" data-page="records" href="medical-records.html"><i data-lucide="clipboard-list"></i><span>Medical Records</span></a><a class="nav-link" data-page="billing" href="billing.html"><i data-lucide="receipt"></i><span>Billing</span></a><p class="menu-title">GENERAL</p><a class="nav-link" data-page="settings" href="settings.html"><i data-lucide="settings"></i><span>Settings</span></a></div><div class="sidebar-bottom"><div class="profile"><div class="profile-avatar">AD</div><div class="profile-info"><h4 data-user-name>Admin User</h4><p data-user-role>Administrator</p></div><button class="action-btn danger" data-logout title="Logout"><i data-lucide="log-out"></i></button></div></div></aside>
+<main class="main-content"><header class="topbar"><div class="topbar-left"><button class="icon-button menu-toggle" id="menuToggle"><i data-lucide="menu"></i></button><div class="breadcrumb"><span>Pages</span><i data-lucide="chevron-right"></i><strong id="pageTitle">Dashboard</strong></div></div><div class="topbar-right"><div class="top-profile"><div class="profile-avatar">AD</div><div><h4 data-user-name>Admin User</h4><p data-user-role>Administrator</p></div></div></div></header>
+<section class="page-section dashboard-page">
+  <div class="page-header dashboard-header">
+    <div>
+      <p class="dashboard-eyebrow">Clinic overview</p>
+      <h1>Dashboard Overview</h1>
+      <p>Welcome back! Here's what's happening at your clinic today.</p>
+    </div>
+    <a class="primary-button" href="appointments.html"><i data-lucide="plus"></i>New Appointment</a>
+  </div>
+
+  <div class="stats-grid dashboard-stats">
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon blue"><i data-lucide="users"></i></div><span class="stat-label">Total Patients</span></div>
+      <h2 id="totalPatients">0</h2>
+      <p class="stat-description">Registered in the clinic</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon green"><i data-lucide="stethoscope"></i></div><span class="stat-label">Total Doctors</span></div>
+      <h2 id="totalDoctors">0</h2>
+      <p class="stat-description">Available care providers</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon purple"><i data-lucide="calendar-check"></i></div><span class="stat-label">Today's Appointments</span></div>
+      <h2 id="todayAppointments">0</h2>
+      <p class="stat-description">Scheduled for today</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon orange"><i data-lucide="wallet"></i></div><span class="stat-label">Total Revenue</span></div>
+      <h2 id="totalRevenue">₹0</h2>
+      <p class="stat-description">Collected payments</p>
+    </div>
+  </div>
+
+  <div class="dashboard-card-grid">
+    <div class="content-card dashboard-list-card">
+      <div class="card-header">
+        <div><h2>Recent Patients</h2><p>Latest registered patients</p></div>
+        <a class="text-button" href="patients.html">View all</a>
+      </div>
+      <div id="recentPatients" class="dashboard-list"></div>
+    </div>
+    <div class="content-card dashboard-list-card">
+      <div class="card-header">
+        <div><h2>Upcoming Appointments</h2><p>Next scheduled visits</p></div>
+        <a class="text-button" href="appointments.html">View all</a>
+      </div>
+      <div id="upcomingAppointments" class="dashboard-list"></div>
+    </div>
+  </div>
+</section></main>
+<div class="toast-container" id="toastContainer"></div>
+<script src="../js/storage.js"></script><script src="../js/auth.js"></script><script src="../js/common.js"></script><script src="../js/admin.js"></script><script>
+adminLayout("Dashboard","dashboard");
+document.getElementById("totalPatients").textContent=getCollection("patients").length;
+document.getElementById("totalDoctors").textContent=getCollection("doctors").length;
+document.getElementById("todayAppointments").textContent=getCollection("appointments").filter(a=>a.date===today()).length;
+document.getElementById("totalRevenue").textContent=formatCurrency(getCollection("invoices").filter(i=>i.paymentStatus==="Paid").reduce((n,i)=>n+Number(i.total||0),0));
+document.getElementById("recentPatients").innerHTML=getCollection("patients").slice(-5).reverse().map((p,index)=>`
+  <div class="dashboard-list-row">
+    <div class="dashboard-avatar ${["teal","blue","violet","orange","pink"][index%5]}">${escapeHTML(p.name).charAt(0).toUpperCase()}</div>
+    <div class="dashboard-row-info"><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(p.phone)}</span></div>
+    <span class="dashboard-row-meta">${escapeHTML(p.registeredDate||"Registered")}</span>
+  </div>`).join("")||'<div class="dashboard-empty">No recent patients</div>';
+document.getElementById("upcomingAppointments").innerHTML=getCollection("appointments").filter(a=>a.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,5).map(a=>{
+  const date=new Date(a.date+"T00:00:00");
+  const dateLabel=Number.isNaN(date.getTime())?a.date:date.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  return `<div class="dashboard-list-row">
+    <div class="appointment-date"><strong>${escapeHTML(dateLabel.split(" ")[1]||"--")}</strong><span>${escapeHTML(dateLabel.split(" ")[0]||"")}</span></div>
+    <div class="dashboard-row-info"><strong>${escapeHTML(getPatientName(a.patientId))}</strong><span>${escapeHTML(getDoctorName(a.doctorId))}</span></div>
+    <div class="appointment-time"><i data-lucide="clock-3"></i>${escapeHTML(a.time)}</div>
+  </div>`;
+}).join("")||'<div class="dashboard-empty">No upcoming appointments</div>';
+refreshIcons();
+</script></body></html>
